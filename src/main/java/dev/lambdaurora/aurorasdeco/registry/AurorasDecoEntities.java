@@ -25,6 +25,7 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 
 import static dev.lambdaurora.aurorasdeco.AurorasDeco.id;
@@ -49,7 +50,6 @@ public final class AurorasDecoEntities {
 			FabricEntityTypeBuilder.<FakeLeashKnotEntity>createMob()
 					.entityFactory(FakeLeashKnotEntity::new)
 					.dimensions(EntityDimensions.fixed(.375f, .5f))
-					.defaultAttributes(MobEntity::createMobAttributes)
 					.forceTrackedVelocityUpdates(false)
 					.trackRangeChunks(10)
 					.trackedUpdateRate(Integer.MAX_VALUE)
@@ -65,6 +65,19 @@ public final class AurorasDecoEntities {
 					.trackRangeChunks(10)
 					.build()
 	);
+
+	private static boolean attributesRegistered;
+
+	/**
+	 * Registers default attributes. Must not run during early (Connector) mod init: touching
+	 * {@code DefaultAttributes} initialises every vanilla mob class, which crashes with mods mixing into
+	 * those classes (e.g. Sniffer+) before NeoForge's {@code ModList} exists.
+	 */
+	public static synchronized void registerAttributes() {
+		if (attributesRegistered) return;
+		attributesRegistered = true;
+		FabricDefaultAttributeRegistry.register(FAKE_LEASH_KNOT_ENTITY_TYPE, MobEntity.createMobAttributes());
+	}
 
 	static void init() {}
 }

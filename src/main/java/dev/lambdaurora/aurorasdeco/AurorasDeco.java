@@ -58,6 +58,8 @@ public class AurorasDeco implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		AurorasDecoRegistry.init();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING
+				.register(server -> dev.lambdaurora.aurorasdeco.registry.AurorasDecoEntities.registerAttributes());
 
 		// QSL's RegistryMonitor.forAll() both sweeps entries already registered AND subscribes to
 		// future ones in a single call. Fabric's RegistryEntryAddedCallback only covers future ones,
